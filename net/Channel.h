@@ -58,7 +58,6 @@ class Channel {
         return fd_;
     }
 
-    // Interest mask. The caller synchronizes changes with the poller.
     int GetEvents() const {
         return interest_events_;
     }
