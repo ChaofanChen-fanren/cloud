@@ -1,6 +1,7 @@
 #include "TcpServer.h"
 #include "Acceptor.h"
 #include "EventLoop.h"
+#include <iostream>
 namespace cloud::net {
 
 TcpServer::TcpServer(EventLoop *event_loop) : event_loop_(event_loop), acceptor_(new Acceptor(event_loop)) {
@@ -8,6 +9,13 @@ TcpServer::TcpServer(EventLoop *event_loop) : event_loop_(event_loop), acceptor_
         auto conn = this->OnConnect(fd);
         if (conn) {
             this->AddConnection(fd, conn);
+
+            // echo server
+            conn->SetReadCallback([this](TcpConnection::Ptr conn) {
+                conn->Send("hello", 5);
+                return true;
+            });
+
             conn->SetDisConnectionCallback([this](TcpConnection::Ptr conn) { this->RemoveConnection(conn->Fd()); });
         }
     });
@@ -33,9 +41,7 @@ bool TcpServer::Stop() {
         return false;
     }
     is_running_ = false;
-    for (auto [fd, conn] : tcp_connections_) {
-        tcp_connections_.erase(fd);
-    }
+    tcp_connections_.clear();
     return true;
 }
 
@@ -48,6 +54,7 @@ void TcpServer::AddConnection(int fd, TcpConnection::Ptr conn) {
 }
 
 void TcpServer::RemoveConnection(int fd) {
+    std::cout << "remove: " << fd << std::endl;
     auto iter = tcp_connections_.find(fd);
     if (iter != tcp_connections_.end()) {
         tcp_connections_.erase(iter);

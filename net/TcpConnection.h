@@ -8,6 +8,7 @@ namespace cloud::net {
 class TaskScheduler;
 class Channel;
 class TcpSocket;
+class Buffer;
 class TcpConnection : public std::enable_shared_from_this<TcpConnection> {
   public:
     using Ptr = std::shared_ptr<TcpConnection>;
@@ -21,6 +22,9 @@ class TcpConnection : public std::enable_shared_from_this<TcpConnection> {
     TaskScheduler *task_scheduler_;
     std::shared_ptr<Channel> channel_;
     std::unique_ptr<TcpSocket> tcp_socket_;
+
+    std::unique_ptr<Buffer> read_buffer_;
+    std::unique_ptr<Buffer> write_buffer_;
 
     ReadCallback read_callback_;
     CloseCallback close_callback_;
@@ -40,6 +44,7 @@ class TcpConnection : public std::enable_shared_from_this<TcpConnection> {
     ~TcpConnection();
 
     int Fd() const;
+    void Send(const char *data, uint32_t size);
 
     void SetReadCallback(const ReadCallback &read_callback);
     void SetCloseCallback(const CloseCallback &close_callback);

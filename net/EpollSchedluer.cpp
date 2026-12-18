@@ -57,7 +57,7 @@ bool EpollTaskScheduler::HandleEvent(int timeout) {
 
     for (std::size_t i = 0; i < num_events; i++) {
         if (ready_events[i].data.ptr) {
-            Channel *channel_ptr = (Channel *)(ready_events->data.ptr);
+            Channel *channel_ptr = static_cast<Channel *>(ready_events[i].data.ptr);
             channel_ptr->HandleEvents(ready_events[i].events);
         }
     }
